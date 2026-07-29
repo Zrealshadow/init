@@ -15,9 +15,7 @@
 !/init.sh
 !/init.conf
 !/build/
-
-# README.md is deliberately not tracked — uncomment to include it.
-#!/README.md
+!/README.md
 
 # Junk that can appear inside build/, which the rule above re-includes wholly.
 .DS_Store
