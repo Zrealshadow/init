@@ -1,0 +1,25 @@
+# This repository tracks the bootstrap scripts and nothing else.
+#
+# Everything the scripts install or generate — cc/ and nvim/ — is machine
+# state: a login, session transcripts, plugins, a Neovim binary. It is yours
+# and it is large, so it stays out of version control. Back those directories
+# up separately.
+#
+# The rule is a whitelist rather than a blocklist: ignore the root, then add
+# back only what belongs. A new generated directory is therefore ignored by
+# default, instead of being committed by accident until someone notices.
+
+/*
+
+!/.gitignore
+!/init.sh
+!/init.conf
+!/build/
+
+# README.md is deliberately not tracked — uncomment to include it.
+#!/README.md
+
+# Junk that can appear inside build/, which the rule above re-includes wholly.
+.DS_Store
+*.swp
+*~
