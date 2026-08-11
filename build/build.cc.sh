@@ -189,6 +189,33 @@ fi
 
 log "Installed $(claude --version)"
 
+# --- plugins ----------------------------------------------------------------
+# Marketplaces and plugin files live under CLAUDE_CONFIG_DIR, so once installed
+# they persist with the rest of the state; on re-runs these are no-ops. A
+# failure here is not fatal — the plugin can always be installed later from
+# inside a session.
+ensure_plugin() {
+  local marketplace_repo="$1" plugin_ref="$2"
+
+  if claude plugin list 2>/dev/null | grep -qF "$plugin_ref"; then
+    log "Plugin $plugin_ref is already installed"
+    return 0
+  fi
+
+  claude plugin marketplace add "$marketplace_repo" || {
+    warn "Could not add marketplace $marketplace_repo; skipping $plugin_ref."
+    return 0
+  }
+  if claude plugin install "$plugin_ref"; then
+    log "Installed plugin $plugin_ref"
+  else
+    warn "Plugin install failed — run 'claude plugin install $plugin_ref' later."
+  fi
+}
+
+ensure_plugin anthropics/claude-plugins-official superpowers@claude-plugins-official
+ensure_plugin forrestchang/andrej-karpathy-skills andrej-karpathy-skills@karpathy-skills
+
 # --- settings.json ----------------------------------------------------------
 # Defaults are a floor, not an override: anything already in the file wins.
 DEFAULTS='{"cleanupPeriodDays":365,"env":{"DISABLE_AUTOUPDATER":"1"}}'
