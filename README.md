@@ -52,6 +52,7 @@ init/
   build/
     build.cc.sh    Claude Code
     build.vim.sh   Neovim + LazyVim
+  skills/          personal Claude Code skills, tracked in git
   cc/              CLAUDE_CONFIG_DIR — login, sessions, memory, settings
     .claude.json     account, MCP servers, per-project config
     .credentials.json
@@ -104,6 +105,9 @@ it, so that one line is absolute. It is keyed on the resolved path, so after
 moving the tree just re-run `init.sh` and the block is repointed in place.
 
 Use `NO_RC=1` to skip touching the shell rc entirely.
+
+The symlinks `build.cc.sh` creates from `cc/skills/` to `skills/` are absolute
+for the same reason; a re-run after a move repoints them too.
 
 ## Notes
 

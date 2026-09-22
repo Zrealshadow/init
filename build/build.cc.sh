@@ -12,6 +12,7 @@ set -Eeuo pipefail
 #   <project root>/
 #     init.sh            runs this and every other build script
 #     build/build.cc.sh  this script
+#     skills/            personal skills, symlinked into cc/skills/
 #     cc/                CLAUDE_CONFIG_DIR
 #       .claude.json       account, MCP servers, per-project config
 #       .credentials.json
@@ -215,6 +216,32 @@ ensure_plugin() {
 
 ensure_plugin anthropics/claude-plugins-official superpowers@claude-plugins-official
 ensure_plugin forrestchang/andrej-karpathy-skills andrej-karpathy-skills@karpathy-skills
+
+# --- skills -----------------------------------------------------------------
+# Personal skills are tracked in <project root>/skills/ and linked, one
+# directory each, into CLAUDE_CONFIG_DIR so every project picks them up. Links
+# are absolute; re-running after a move repoints them.
+SKILLS_SRC="$ROOT_DIR/skills"
+SKILLS_DST="$CC_DIR/skills"
+if [[ -d "$SKILLS_SRC" ]]; then
+  mkdir -p "$SKILLS_DST"
+  for src in "$SKILLS_SRC"/*/; do
+    [[ -f "$src/SKILL.md" ]] || continue
+    src="${src%/}"
+    dst="$SKILLS_DST/$(basename "$src")"
+    if [[ -L "$dst" ]]; then
+      if [[ "$(readlink "$dst")" == "$src" ]]; then
+        continue
+      fi
+      rm "$dst"
+    elif [[ -e "$dst" ]]; then
+      warn "$dst exists and is not a symlink; leaving it alone."
+      continue
+    fi
+    ln -s "$src" "$dst"
+    log "Linked skill $(basename "$src")"
+  done
+fi
 
 # --- settings.json ----------------------------------------------------------
 # Defaults are a floor, not an override: anything already in the file wins.

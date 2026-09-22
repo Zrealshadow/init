@@ -16,6 +16,7 @@
 !/init.conf
 !/build/
 !/README.md
+!/skills/
 
 # Junk that can appear inside build/, which the rule above re-includes wholly.
 .DS_Store
