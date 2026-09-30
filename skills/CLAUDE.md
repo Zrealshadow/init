@@ -1,0 +1,6 @@
+- 改代码或定方案前，先按 design-first 走：提案经裁定再实现。
+- 讨论框架分层、站点接入、控制闸/并行度归属时按 framework-axioms：六条公理给依据。
+- 写代码、注释、测试、配置时按 code-minimalism：只写当前约束，死物即删，接口数不超过用例数。
+- 回答分析类问题按 concise-analysis：先因果链加一行结论，追问再展开。
+- 写设计文档按 design-doc-style：面向无上下文读者，图优先，写当下不写改动。
+- 写 MR 或 commit message 按 drafting-merge-requests。

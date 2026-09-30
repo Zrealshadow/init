@@ -29,6 +29,8 @@ Why: accommodating minimal changes push the verdict into the wrong layer. The co
 
 Each layer names its interfaces in its own vocabulary (an execution engine should not contain deployment-layer words). Cross-layer values are translated once, explicitly, at the assembly point; a lower layer never reads the shape of an upper layer's config tree directly.
 
+Ownership questions at the kernel / site boundary (which layer, whether to add a config key or seam, where a control gate lives) are argued from the six axioms in framework-axioms.
+
 ## What can be settled statically is not left to runtime
 
 Structural constraints (graph validity, config schema, interfaces that must be declared) are checked at build or assembly time and fail loud, with a locatable name; do not leave them to become intermittent runtime failures. When several checks coexist, **root-cause checks come before derived-symptom checks**, so the error points at the disease rather than the complication.

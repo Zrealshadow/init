@@ -241,6 +241,21 @@ if [[ -d "$SKILLS_SRC" ]]; then
     ln -s "$src" "$dst"
     log "Linked skill $(basename "$src")"
   done
+  # The routing table (one line per skill saying when it applies) is the global
+  # CLAUDE.md; same link rules as the skill directories.
+  src="$SKILLS_SRC/CLAUDE.md"
+  dst="$CC_DIR/CLAUDE.md"
+  if [[ -f "$src" ]]; then
+    if [[ -L "$dst" && "$(readlink "$dst")" == "$src" ]]; then
+      :
+    elif [[ -L "$dst" ]]; then
+      rm "$dst"; ln -s "$src" "$dst"; log "Linked CLAUDE.md"
+    elif [[ -e "$dst" ]]; then
+      warn "$dst exists and is not a symlink; leaving it alone."
+    else
+      ln -s "$src" "$dst"; log "Linked CLAUDE.md"
+    fi
+  fi
 fi
 
 # --- settings.json ----------------------------------------------------------

@@ -1,6 +1,6 @@
 ---
 name: code-minimalism
-description: 写或修改任何代码、注释、docstring、测试、配置文件时使用——注释不写演进史、测试只留必要用例零注释、死代码死配置即删。只要产出物是代码或配置，即使用户没提"注释/测试怎么写"，也按本 skill 的规范执行。 Use when writing or changing any code, comment, docstring, test or config file — comments state current constraints not history, tests keep only necessary cases with zero comments, dead code and dead config get deleted. Apply it whenever the output is code or config, even if the user never mentioned how to write comments or tests.
+description: 写或修改任何代码、注释、docstring、测试、配置文件时使用，包括给一个类型定方法/接口、拆 helper、加 Store/Manager/Operator 类、写 to_dict/from_dict 时——注释不写演进史、测试只留必要用例零注释、死代码死配置即删、接口数不超过真实用例数。只要产出物是代码或配置，即使用户没提"注释/测试/接口怎么写"，也按本 skill 的规范执行。 Use when writing or changing any code, comment, docstring, test or config file, including when defining methods or interfaces on a type, splitting helpers, adding Store/Manager/Operator classes or writing to_dict/from_dict — comments state current constraints not history, tests keep only necessary cases with zero comments, dead code and dead config get deleted, interface count never exceeds real use cases. Apply it whenever the output is code or config, even if the user never mentioned how to write comments, tests or interfaces.
 ---
 
 # 代码即全部：注释、测试与死物的最小主义
@@ -30,3 +30,20 @@ description: 写或修改任何代码、注释、docstring、测试、配置文�
 - **死代码**：无调用方的方法、函数体内未消费的参数、过期的 docstring 表述。语义已不成立的辅助方法（如并发化后判定条件失真的旧 helper）更要删——留着诱导误用。
 - **恒等映射是坏味道**：A 层逐字硬抄 B 层的常量/枚举做"翻译"，却没有任何翻译发生——这是漂移温床。改为单一真源常量集 + 引用，让新增值只改一处。
 - 例外：**同值显式声明是有意设计**——配置树里与默认值相同的显式声明表达"此处经过决策"，去重清理不删它们；只删真正无消费方的死键，且逐项确认。
+
+## 接口面：入口数 = 真实用例数
+
+一个类型公开的方法数不超过它当前调用方的用例数。设计或 review 一个类型时先数用例，再定入口；多出来的每个方法都是一个要被读、被理解、被兼容的契约。
+
+- **操作归类型**：以某类型为参数或返回值的自由函数（`compute_x` / `read_x` / `write_x` / `build_x`）挂到该类型上。产出对象的写 classmethod，消费实例的写实例方法。
+- **单实现不建抽象**：只有一个实现就没有 ABC、Protocol、`XxxStore` / `XxxOperator`；持有一个路径字符串的包装类不成立。
+- **中间步骤不成接口**：只被一处调用的公开方法内联进调用方；推导逻辑要拆就拆成模块私有 `_helper`，不做方法。
+- **序列化用语言自带的**：dataclass 有 `asdict` 和 `cls(**payload)`，不手写 `to_dict` / `from_dict`——字段列表只在声明处出现一次。
+- **还原 ≠ 推导**：从磁盘 `load` 是逐字段取回记录值，不重算哈希/校验字段；不让它复用 `save` 的推导路径。
+
+| 合理化 | 实情 |
+|------|------|
+| "分离数据与操作更清晰，加个 Store/Operator 类" | 只有一个实现，分离只增加一次跳转；等第二个后端出现再抽 |
+| "build 和 save 各管一件事，拆开可测" | build 只被 save 调用，就是 save 的前半段；测 save 即测 build |
+| "值对象带 to_dict/from_dict 是标准形态" | 标准形态是 `asdict`；手写版是把字段抄第二遍 |
+| "先留着，以后可能用" | 无调用方的公开方法就是死代码，见"死物即删" |
